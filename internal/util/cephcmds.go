@@ -22,7 +22,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"os"
 	"os/exec"
 	"time"
 
@@ -39,47 +38,6 @@ const (
 	AutoBlocklistTime       = time.Second * 94670856  // 3 year in seconds
 	MaxBlocklistTime        = time.Second * 157784760 // 5 years in seconds
 )
-
-// ExecuteCommandWithNSEnter executes passed in program with args with nsenter
-// and returns separate stdout and stderr streams. In case ctx is not set to
-// context.TODO(), the command will be logged after it was executed.
-func ExecuteCommandWithNSEnter(ctx context.Context, netPath, program string, args ...string) (string, string, error) {
-	var (
-		stdoutBuf bytes.Buffer
-		stderrBuf bytes.Buffer
-		nsenter   = "nsenter"
-	)
-
-	// check netPath exists
-	if _, err := os.Stat(netPath); err != nil {
-		return "", "", fmt.Errorf("failed to get stat for %s %w", netPath, err)
-	}
-	//  nsenter --net=%s -- <program> <args>
-	args = append([]string{"--net=" + netPath, "--", program}, args...)
-	sanitizedArgs := stripsecrets.InArgs(args)
-	cmd := exec.Command(nsenter, args...) // #nosec:G204, commands executing not vulnerable.
-	cmd.Stdout = &stdoutBuf
-	cmd.Stderr = &stderrBuf
-
-	err := cmd.Run()
-	stdout := stdoutBuf.String()
-	stderr := stderrBuf.String()
-
-	if err != nil {
-		err = fmt.Errorf("an error (%w) occurred while running %s args: %v", err, nsenter, sanitizedArgs)
-		if ctx != context.TODO() {
-			log.UsefulLog(ctx, "%s", err)
-		}
-
-		return stdout, stderr, err
-	}
-
-	if ctx != context.TODO() {
-		log.UsefulLog(ctx, "command succeeded: %s %v", nsenter, sanitizedArgs)
-	}
-
-	return stdout, stderr, nil
-}
 
 // ExecCommand executes passed in program with args and returns separate stdout
 // and stderr streams. In case ctx is not set to context.TODO(), the command

@@ -40,8 +40,6 @@ type ClusterInfo struct {
 }
 
 type CephFS struct {
-	// symlink filepath for the network namespace where we need to execute commands.
-	NetNamespaceFilePath string `json:"netNamespaceFilePath"`
 	// SubvolumeGroup contains the name of the SubvolumeGroup for CSI volumes
 	SubvolumeGroup string `json:"subvolumeGroup"`
 	// RadosNamespace is a rados namespace in the filesystem metadata pool
@@ -55,8 +53,6 @@ type CephFS struct {
 	ControllerPublishSecretRef corev1.SecretReference `json:"controllerPublishSecretRef"`
 }
 type RBD struct {
-	// symlink filepath for the network namespace where we need to execute commands.
-	NetNamespaceFilePath string `json:"netNamespaceFilePath"`
 	// RadosNamespace is a rados namespace in the pool
 	RadosNamespace string `json:"radosNamespace"`
 	// RBD mirror daemons running in the ceph cluster.
@@ -69,10 +65,7 @@ type RBD struct {
 	NodePublishSecretRef corev1.SecretReference `json:"nodePublishSecretRef"`
 }
 
-type NFS struct {
-	// symlink filepath for the network namespace where we need to execute commands.
-	NetNamespaceFilePath string `json:"netNamespaceFilePath"`
-}
+type NFS struct{}
 
 type ReadAffinity struct {
 	Enabled             bool     `json:"enabled"`

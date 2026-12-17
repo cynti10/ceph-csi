@@ -50,19 +50,18 @@ type VolumeOptions struct {
 	ClusterID    string
 	MetadataPool string
 	// ReservedID represents the ID reserved for a subvolume
-	ReservedID           string
-	Monitors             string `json:"monitors"`
-	RootPath             string `json:"rootPath"`
-	Mounter              string `json:"mounter"`
-	BackingSnapshotRoot  string // Snapshot root relative to RootPath.
-	BackingSnapshotID    string
-	KernelMountOptions   string `json:"kernelMountOptions"`
-	FuseMountOptions     string `json:"fuseMountOptions"`
-	NetNamespaceFilePath string
-	TopologyPools        *[]util.TopologyConstrainedPool
-	TopologyRequirement  *csi.TopologyRequirement
-	Topology             map[string]string
-	FscID                int64
+	ReservedID          string
+	Monitors            string `json:"monitors"`
+	RootPath            string `json:"rootPath"`
+	Mounter             string `json:"mounter"`
+	BackingSnapshotRoot string // Snapshot root relative to RootPath.
+	BackingSnapshotID   string
+	KernelMountOptions  string `json:"kernelMountOptions"`
+	FuseMountOptions    string `json:"fuseMountOptions"`
+	TopologyPools       *[]util.TopologyConstrainedPool
+	TopologyRequirement *csi.TopologyRequirement
+	Topology            map[string]string
+	FscID               int64
 
 	// Encryption provides access to optional VolumeEncryption functions
 	Encryption *util.VolumeEncryption

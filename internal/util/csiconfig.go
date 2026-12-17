@@ -186,35 +186,6 @@ func GetClusterID(options map[string]string) (string, error) {
 	return clusterID, nil
 }
 
-func GetRBDNetNamespaceFilePath(pathToConfig, clusterID string) (string, error) {
-	cluster, err := readClusterInfo(pathToConfig, clusterID)
-	if err != nil {
-		return "", err
-	}
-
-	return cluster.RBD.NetNamespaceFilePath, nil
-}
-
-// GetCephFSNetNamespaceFilePath returns the netNamespaceFilePath for CephFS volumes.
-func GetCephFSNetNamespaceFilePath(pathToConfig, clusterID string) (string, error) {
-	cluster, err := readClusterInfo(pathToConfig, clusterID)
-	if err != nil {
-		return "", err
-	}
-
-	return cluster.CephFS.NetNamespaceFilePath, nil
-}
-
-// GetNFSNetNamespaceFilePath returns the netNamespaceFilePath for NFS volumes.
-func GetNFSNetNamespaceFilePath(pathToConfig, clusterID string) (string, error) {
-	cluster, err := readClusterInfo(pathToConfig, clusterID)
-	if err != nil {
-		return "", err
-	}
-
-	return cluster.NFS.NetNamespaceFilePath, nil
-}
-
 // GetCrushLocationLabels returns the `readAffinity.enabled` and `readAffinity.crushLocationLabels`
 // values from the CSI config for the given `clusterID`. If `readAffinity.enabled` is set to true
 // it returns `true` and `crushLocationLabels`, else returns `false` and an empty string.

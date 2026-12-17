@@ -23,9 +23,6 @@ kind: ConfigMap
 # RBD mirror daemons running on the ceph cluster.
 # The field "cephFS.subvolumeGroup" is optional and defaults to "csi".
 # NOTE: The given subvolumeGroup must already exist in the filesystem.
-# The "cephFS.netNamespaceFilePath" fields are the various network namespace
-# path for the Ceph cluster identified by the <cluster-id>, This will be used
-# by the CephFS CSI plugin to execute the mount -t in the
 # The "cephFS.kernelMountOptions" fields are comma separated mount options
 # for `Ceph Kernel client`. Setting this will override the kernelmountoptions
 # command line flag.
@@ -37,15 +34,6 @@ kind: ConfigMap
 # this radosNamespace.
 # NOTE: Make sure you don't add radosNamespace option to a currently in use
 # configuration as it will cause issues.
-# network namespace specified by the "cephFS.netNamespaceFilePath".
-# The "nfs.netNamespaceFilePath" fields are the various network namespace
-# path for the Ceph cluster identified by the <cluster-id>, This will be used
-# by the NFS CSI plugin to execute the mount -t in the
-# network namespace specified by the "nfs.netNamespaceFilePath".
-# The "rbd.netNamespaceFilePath" fields are the various network namespace
-# path for the Ceph cluster identified by the <cluster-id>, This will be used
-# by the RBD CSI plugin to execute the rbd map/unmap in the
-# network namespace specified by the "rbd.netNamespaceFilePath".
 # The "readAffinity" fields are used to enable read affinity and pass the crush
 # location map for the Ceph cluster identified by the cluster <cluster-id>,
 # enabling this will add
@@ -69,7 +57,6 @@ data:
       {
         "clusterID": "<cluster-id>",
         "rbd": {
-           "netNamespaceFilePath": "<kubeletRootPath>/plugins/rbd.csi.ceph.com/net",
            "radosNamespace": "<rados-namespace>",
            "mirrorDaemonCount": 1,
            "nodePublishSecretRef": {
@@ -85,13 +72,9 @@ data:
         ],
         "cephFS": {
           "subvolumeGroup": "<subvolumegroup for cephFS volumes>"
-          "netNamespaceFilePath": "<kubeletRootPath>/plugins/cephfs.csi.ceph.com/net",
           "kernelMountOptions": "<kernelMountOptions for cephFS volumes>",
           "fuseMountOptions": "<fuseMountOptions for cephFS volumes>",
           "radosNamespace": "<rados-namespace>"
-        }
-        "nfs": {
-          "netNamespaceFilePath": "<kubeletRootPath>/plugins/nfs.csi.ceph.com/net",
         },
         "readAffinity": {
           "enabled": "false",

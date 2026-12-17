@@ -109,8 +109,6 @@ spec:
               name: registration-dir
       dnsPolicy: ClusterFirstWithHostNet
       hostNetwork: true
-      # set to true when netNamespaceFilePath is configured
-      hostPID: false
       priorityClassName: system-node-critical
       restartPolicy: Always
       schedulerName: default-scheduler

@@ -476,11 +476,7 @@ func createPath(ctx context.Context, volOpt *rbdVolume, device string, cr *util.
 		err    error
 	)
 
-	if volOpt.NetNamespaceFilePath != "" {
-		stdout, stderr, err = util.ExecuteCommandWithNSEnter(ctx, volOpt.NetNamespaceFilePath, cli, mapArgs...)
-	} else {
-		stdout, stderr, err = util.ExecCommand(ctx, cli, mapArgs...)
-	}
+	stdout, stderr, err = util.ExecCommand(ctx, cli, mapArgs...)
 	if err != nil {
 		log.WarningLog(ctx, "rbd: map error %v, rbd output: %s", err, stderr)
 		// unmap rbd image if connection timeout

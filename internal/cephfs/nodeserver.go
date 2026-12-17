@@ -313,22 +313,6 @@ func (ns *cephfsNodeServer) NodeStageVolume(
 	}
 	defer volOptions.Destroy()
 
-	// Skip extracting NetNamespaceFilePath if the clusterID is empty.
-	// In case of pre-provisioned volume the clusterID is not set in the
-	// volume context.
-	if volOptions.ClusterID != "" {
-		volOptions.NetNamespaceFilePath, err = util.GetCephFSNetNamespaceFilePath(
-			util.CsiConfigFile,
-			volOptions.ClusterID)
-		if err != nil {
-			return nil, status.Error(codes.Internal, err.Error())
-		}
-		if volOptions.NetNamespaceFilePath != "" {
-			log.WarningLog(ctx, "netNamespaceFilePath is deprecated and will be removed in a future version. "+
-				"Please migrate to using host networking for CSI plugin pods.")
-		}
-	}
-
 	if volOptions.BackingSnapshot {
 		if err = validateSnapshotBackedVolCapability(req.GetVolumeCapability()); err != nil {
 			return nil, err

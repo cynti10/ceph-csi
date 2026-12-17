@@ -42,8 +42,7 @@ import (
 const (
 	defaultMountPermission = os.FileMode(0o777)
 	// Address of the NFS server.
-	paramShare     = "share"
-	paramClusterID = "clusterID"
+	paramShare = "share"
 )
 
 var errInvalidParameter = errors.New("invalid parameter")
@@ -104,26 +103,10 @@ func (ns *nfsNodeServer) NodePublishVolume(
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
-	clusterID := req.GetVolumeContext()[paramClusterID]
-	netNamespaceFilePath := ""
-	if clusterID != "" {
-		netNamespaceFilePath, err = util.GetNFSNetNamespaceFilePath(
-			util.CsiConfigFile,
-			clusterID)
-		if err != nil {
-			return nil, status.Error(codes.Internal, err.Error())
-		}
-		if netNamespaceFilePath != "" {
-			log.WarningLog(ctx, "netNamespaceFilePath is deprecated and will be removed in a future version. "+
-				"Please migrate to using host networking for CSI plugin pods.")
-		}
-	}
-
 	err = ns.mountNFS(ctx,
 		volumeID,
 		source,
 		targetPath,
-		netNamespaceFilePath,
 		mountOptions)
 	if err != nil {
 		if os.IsPermission(err) {
@@ -273,14 +256,9 @@ func (ns *nfsNodeServer) NodeGetVolumeStats(
 // mountNFS mounts nfs volumes.
 func (ns *nfsNodeServer) mountNFS(
 	ctx context.Context,
-	volumeID, source, mountPoint, netNamespaceFilePath string,
+	volumeID, source, mountPoint string,
 	mountOptions []string,
 ) error {
-	var (
-		stderr string
-		err    error
-	)
-
 	isMnt, err := ns.Mounter.IsMountPoint(mountPoint)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -299,31 +277,13 @@ func (ns *nfsNodeServer) mountNFS(
 		return nil
 	}
 
-	args := []string{
-		"-t", "nfs",
-		source,
-		mountPoint,
-	}
-
-	if len(mountOptions) > 0 {
-		args = append(append(args, "-o"), mountOptions...)
-	}
-
 	log.DefaultLog("nfs: mounting volumeID(%v) source(%s) targetPath(%s) mountflags(%v)",
 		volumeID, source, mountPoint, mountOptions)
-	if netNamespaceFilePath != "" {
-		_, stderr, err = util.ExecuteCommandWithNSEnter(
-			ctx, netNamespaceFilePath, "mount", args...)
-	} else {
-		err = ns.Mounter.Mount(source, mountPoint, "nfs", mountOptions)
-	}
+
+	err = ns.Mounter.Mount(source, mountPoint, "nfs", mountOptions)
 	if err != nil {
-		return fmt.Errorf("nfs: failed to mount %q to %q : %w stderr: %q",
-			source, mountPoint, err, stderr)
-	}
-	if stderr != "" {
-		return fmt.Errorf("nfs: failed to mount %q to %q : stderr %q",
-			source, mountPoint, stderr)
+		return fmt.Errorf("nfs: failed to mount %q to %q : %w",
+			source, mountPoint, err)
 	}
 
 	return err

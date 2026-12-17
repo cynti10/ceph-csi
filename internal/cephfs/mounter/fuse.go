@@ -72,12 +72,7 @@ func mountFuse(ctx context.Context, mountPoint string, cr *util.Credentials, vol
 		err    error
 	)
 
-	if volOptions.NetNamespaceFilePath != "" {
-		_, stderr, err = util.ExecuteCommandWithNSEnter(ctx, volOptions.NetNamespaceFilePath, "ceph-fuse", args[:]...)
-	} else {
-		_, stderr, err = util.ExecCommand(ctx, "ceph-fuse", args[:]...)
-	}
-
+	_, stderr, err = util.ExecCommand(ctx, "ceph-fuse", args[:]...)
 	if err != nil {
 		return fmt.Errorf("%w stderr: %s", err, stderr)
 	}

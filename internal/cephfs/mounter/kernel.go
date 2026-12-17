@@ -107,11 +107,7 @@ func (m *kernelMounter) mountKernel(
 
 	var stderr string
 
-	if volOptions.NetNamespaceFilePath != "" {
-		_, stderr, err = util.ExecuteCommandWithNSEnter(ctx, volOptions.NetNamespaceFilePath, "mount", args[:]...)
-	} else {
-		_, stderr, err = util.ExecCommand(ctx, "mount", args[:]...)
-	}
+	_, stderr, err = util.ExecCommand(ctx, "mount", args[:]...)
 	if err != nil {
 		return fmt.Errorf("%w stderr: %s", err, stderr)
 	}
