@@ -419,10 +419,19 @@ func reserveSnap(ctx context.Context, rbdSnap *rbdSnapshot, rbdVol *rbdVolume, c
 
 	kmsID, encryptionType := getEncryptionConfig(rbdVol)
 
-	rbdSnap.ReservedID, rbdSnap.RbdSnapName, err = j.ReserveName(
-		ctx, rbdSnap.JournalPool, journalPoolID, rbdSnap.Pool, imagePoolID,
-		rbdSnap.RequestName, rbdSnap.NamePrefix, rbdVol.RbdImageName, kmsID, rbdSnap.ReservedID, rbdVol.Owner,
-		"", encryptionType)
+	rbdSnap.ReservedID, rbdSnap.RbdSnapName, err = j.ReserveName(ctx, &journal.ImageAttributes{
+		JournalPool:    rbdSnap.JournalPool,
+		JournalPoolID:  journalPoolID,
+		ImagePool:      rbdSnap.Pool,
+		ImagePoolID:    imagePoolID,
+		RequestName:    rbdSnap.RequestName,
+		NamePrefix:     rbdSnap.NamePrefix,
+		SourceName:     rbdVol.RbdImageName,
+		KmsID:          kmsID,
+		ReservedUUID:   rbdSnap.ReservedID,
+		Owner:          rbdVol.Owner,
+		EncryptionType: encryptionType,
+	})
 	defer func() {
 		// only undo the reservation when an error occurred
 		if err == nil {
@@ -515,9 +524,18 @@ func reserveVol(ctx context.Context, rbdVol *rbdVolume, cr *util.Credentials) er
 	}
 	defer j.Destroy()
 
-	rbdVol.ReservedID, rbdVol.RbdImageName, err = j.ReserveName(
-		ctx, rbdVol.JournalPool, journalPoolID, rbdVol.Pool, imagePoolID,
-		rbdVol.RequestName, rbdVol.NamePrefix, "", kmsID, rbdVol.ReservedID, rbdVol.Owner, "", encryptionType)
+	rbdVol.ReservedID, rbdVol.RbdImageName, err = j.ReserveName(ctx, &journal.ImageAttributes{
+		JournalPool:    rbdVol.JournalPool,
+		JournalPoolID:  journalPoolID,
+		ImagePool:      rbdVol.Pool,
+		ImagePoolID:    imagePoolID,
+		RequestName:    rbdVol.RequestName,
+		NamePrefix:     rbdVol.NamePrefix,
+		KmsID:          kmsID,
+		ReservedUUID:   rbdVol.ReservedID,
+		Owner:          rbdVol.Owner,
+		EncryptionType: encryptionType,
+	})
 	if err != nil {
 		return err
 	}
@@ -699,9 +717,18 @@ func RegenerateJournal(
 		return rbdVol, nil
 	}
 
-	rbdVol.ReservedID, rbdVol.RbdImageName, err = j.ReserveName(
-		ctx, rbdVol.JournalPool, journalPoolID, rbdVol.Pool, imagePoolID,
-		rbdVol.RequestName, rbdVol.NamePrefix, "", kmsID, vi.ObjectUUID, rbdVol.Owner, "", encryptionType)
+	rbdVol.ReservedID, rbdVol.RbdImageName, err = j.ReserveName(ctx, &journal.ImageAttributes{
+		JournalPool:    rbdVol.JournalPool,
+		JournalPoolID:  journalPoolID,
+		ImagePool:      rbdVol.Pool,
+		ImagePoolID:    imagePoolID,
+		RequestName:    rbdVol.RequestName,
+		NamePrefix:     rbdVol.NamePrefix,
+		KmsID:          kmsID,
+		ReservedUUID:   vi.ObjectUUID,
+		Owner:          rbdVol.Owner,
+		EncryptionType: encryptionType,
+	})
 	if err != nil {
 		return nil, err
 	}
