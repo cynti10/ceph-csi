@@ -300,11 +300,19 @@ func ReserveVol(ctx context.Context, volOptions *VolumeOptions, secret map[strin
 
 	kmsID, encryptionType := getEncryptionConfig(volOptions)
 
-	imageUUID, vid.FsSubvolName, err = j.ReserveName(
-		ctx, volOptions.MetadataPool, util.InvalidPoolID,
-		volOptions.MetadataPool, util.InvalidPoolID, volOptions.RequestName,
-		volOptions.NamePrefix, "", kmsID, volOptions.ReservedID, volOptions.Owner,
-		volOptions.BackingSnapshotID, encryptionType)
+	imageUUID, vid.FsSubvolName, err = j.ReserveName(ctx, &journal.ImageAttributes{
+		JournalPool:       volOptions.MetadataPool,
+		JournalPoolID:     util.InvalidPoolID,
+		ImagePool:         volOptions.MetadataPool,
+		ImagePoolID:       util.InvalidPoolID,
+		RequestName:       volOptions.RequestName,
+		NamePrefix:        volOptions.NamePrefix,
+		KmsID:             kmsID,
+		ReservedUUID:      volOptions.ReservedID,
+		Owner:             volOptions.Owner,
+		BackingSnapshotID: volOptions.BackingSnapshotID,
+		EncryptionType:    encryptionType,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -345,11 +353,19 @@ func ReserveSnap(
 
 	kmsID, encryptionType := getEncryptionConfig(volOptions)
 
-	imageUUID, vid.FsSnapshotName, err = j.ReserveName(
-		ctx, volOptions.MetadataPool, util.InvalidPoolID,
-		volOptions.MetadataPool, util.InvalidPoolID, snap.RequestName,
-		snap.NamePrefix, parentSubVolName, kmsID, snap.ReservedID, "",
-		volOptions.Owner, encryptionType)
+	imageUUID, vid.FsSnapshotName, err = j.ReserveName(ctx, &journal.ImageAttributes{
+		JournalPool:    volOptions.MetadataPool,
+		JournalPoolID:  util.InvalidPoolID,
+		ImagePool:      volOptions.MetadataPool,
+		ImagePoolID:    util.InvalidPoolID,
+		RequestName:    snap.RequestName,
+		NamePrefix:     snap.NamePrefix,
+		SourceName:     parentSubVolName,
+		KmsID:          kmsID,
+		ReservedUUID:   snap.ReservedID,
+		Owner:          volOptions.Owner,
+		EncryptionType: encryptionType,
+	})
 	if err != nil {
 		return nil, err
 	}
